@@ -116,10 +116,10 @@ function initSpectrumInstrument() {
   if (!rail || !thumb) return;
 
   const states = [
-    { label: 'Frequency · Dichroic Indigo', p: '#6D7CFF', s: '#2EE6D6' },
-    { label: 'Frequency · Aurora Mint', p: '#2EE6D6', s: '#70FFBA' },
-    { label: 'Frequency · Solar Plasma', p: '#FF9F43', s: '#FFE066' },
-    { label: 'Frequency · Rose Ultraviolet', p: '#FF4D8D', s: '#845EF7' }
+    { label: 'Frequency · Luminous Lavender', p: '#A682FF', s: '#55C1FF' },
+    { label: 'Frequency · Royal Indigo', p: '#715AFF', s: '#A682FF' },
+    { label: 'Frequency · Periwinkle Cobalt', p: '#5887FF', s: '#55C1FF' },
+    { label: 'Frequency · Radiant Cyan', p: '#55C1FF', s: '#715AFF' }
   ];
 
   let lastStep = -1;
@@ -192,7 +192,6 @@ function initSpringSynthesizer() {
 
   if (!field || !constellation || !orb) return;
 
-  // Build 12 radial glass blades
   const SHARD_COUNT = 12;
   const shards = [];
   for (let i = 0; i < SHARD_COUNT; i++) {
@@ -266,7 +265,6 @@ function initSpringSynthesizer() {
     fireRadialCascade(1.25);
   });
 
-  // Slingshot drag & spring release powered by Motion.dev
   let pulling = false;
   let startX = 0;
   let startY = 0;
@@ -293,7 +291,6 @@ function initSpringSynthesizer() {
 
     orb.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(${1 + clampedDist / 500})`;
 
-    // Pull glass blades magnetically toward tension vector
     shards.forEach((shard) => {
       const bx = Number(shard.dataset.baseX);
       const by = Number(shard.dataset.baseY);
@@ -324,7 +321,6 @@ function initSpringSynthesizer() {
 // 6. MOTION.DEV SCROLL() & INVIEW() CHOREOGRAPHY
 // =========================================
 function initScrollOrchestration() {
-  // Link overall page scroll directly to WebGL camera dolly
   scroll((progress) => {
     prismStage?.setScrollProgress(progress);
   });
@@ -347,7 +343,6 @@ function initScrollOrchestration() {
     );
   }
 
-  // Horizon finale arrival bloom
   const horizonCard = document.getElementById('horizon-content');
   if (horizonCard) {
     inView(
