@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VÉRTICE — Sculptural Web Craft &amp; Motion Conservatory</title>
+  <meta name="description" content="A living zero-build playground exploring Three.js WebGL, Anime.js v4 physics, Lenis inertia, and tactile typography.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+
+  <header class="gallery-nav" aria-label="Primary Gallery Navigation">
+    <a href="#room-prism" class="brand-mark">VÉRTICE</a>
+    <nav class="room-links">
+      <a href="#room-prism" data-scroll-to="#room-prism">Prism</a>
+      <a href="#room-velocity" data-scroll-to="#room-velocity">Velocity</a>
+      <a href="#room-gravity" data-scroll-to="#room-gravity">Gravity</a>
+      <a href="#room-finale" data-scroll-to="#room-finale">Finale</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ROOM I: THE PINNED 3D PRISM STAGE -->
+    <section id="room-prism" class="room room-prism">
+      <div class="prism-stage-grid">
+        <div class="prism-editorial">
+          <p class="museum-plaque">Exhibition in Pure Browser Code</p>
+          <h1 class="monumental-title" data-kinetic-title>
+            Form, Weight <em>&amp;</em> Living Light.
+          </h1>
+          <p class="editorial-lead">
+            No bundlers. No templates. Just raw HTML, CSS, and modern JavaScript engines orchestrated as one living architectural space.
+          </p>
+
+          <div class="exhibit-switcher" role="tablist" aria-label="Three.js Sculpture Exhibits">
+            <button class="exhibit-btn is-active" role="tab" aria-selected="true" data-exhibit="0">
+              <span class="roman">I</span>
+              <span class="label">Refraction Octahedron</span>
+            </button>
+            <button class="exhibit-btn" role="tab" aria-selected="false" data-exhibit="1">
+              <span class="roman">II</span>
+              <span class="label">Kinetic Torus Knot</span>
+            </button>
+            <button class="exhibit-btn" role="tab" aria-selected="false" data-exhibit="2">
+              <span class="roman">III</span>
+              <span class="label">Faceted Monolith</span>
+            </button>
+            <button class="exhibit-btn" role="tab" aria-selected="false" data-exhibit="3">
+              <span class="roman">IV</span>
+              <span class="label">Solar Alignment</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="prism-viewport" aria-label="Interactive 3D Sculpture Stage">
+          <canvas id="prism-canvas"></canvas>
+          <div class="stage-hint">
+            <span class="hint-pill">Drag sculpture to inspect</span>
+            <span class="hint-state" id="exhibit-readout">Exhibit I · Cobalt Studio Light</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOM II: OPPOSING VELOCITY MARQUEE GALLERY -->
+    <section id="room-velocity" class="room room-velocity">
+      <div class="velocity-intro">
+        <p class="museum-plaque">Room II · Kinetic Inertia</p>
+        <h2 class="section-title">Scroll speed bends the room.</h2>
+        <p class="editorial-note">
+          Lenis smooths every wheel impulse into fluid momentum, driving opposing typographic ribbons in real time. Scroll faster to accelerate; reverse direction to flip the current.
+        </p>
+      </div>
+
+      <div class="marquee-ribbon" aria-hidden="true">
+        <div class="marquee-track" data-marquee="1">
+          <span>THREE.JS WEBGL</span>
+          <span class="serif-italic">Refraction</span>
+          <span>ANIME.JS V4</span>
+          <span class="serif-italic">Elasticity</span>
+          <span>LENIS SCROLL</span>
+          <span class="serif-italic">Momentum</span>
+          <span>THREE.JS WEBGL</span>
+          <span class="serif-italic">Refraction</span>
+          <span>ANIME.JS V4</span>
+          <span class="serif-italic">Elasticity</span>
+          <span>LENIS SCROLL</span>
+          <span class="serif-italic">Momentum</span>
+        </div>
+      </div>
+
+      <div class="marquee-ribbon marquee-ribbon--accent" aria-hidden="true">
+        <div class="marquee-track" data-marquee="-1">
+          <span class="serif-italic">Zero Build Tools</span>
+          <span>PURE ES MODULES</span>
+          <span class="serif-italic">Sixty Frames</span>
+          <span>TACTILE PHYSICS</span>
+          <span class="serif-italic">Zero Build Tools</span>
+          <span>PURE ES MODULES</span>
+          <span class="serif-italic">Sixty Frames</span>
+          <span>TACTILE PHYSICS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOM III: THE GRAVITY & 3D TILT WORKBENCH -->
+    <section id="room-gravity" class="room room-gravity">
+      <div class="gravity-header">
+        <div>
+          <p class="museum-plaque">Room III · Tactile Specimen Vault</p>
+          <h2 class="section-title">Grab, fling, and tilt the architecture.</h2>
+          <p class="editorial-note">
+            Every stone slab below runs live Anime.js v4 draggable boundaries paired with hardware-accelerated 3D perspective tilt. Toggle the room’s gravity field or reset them into formation.
+          </p>
+        </div>
+
+        <div class="gravity-controls">
+          <button type="button" class="control-btn is-selected" id="btn-mode-calm">Calm Suspension</button>
+          <button type="button" class="control-btn" id="btn-mode-drop">Heavy Gravity</button>
+          <button type="button" class="control-btn control-btn--ghost" id="btn-tray-reset">Reset Formation</button>
+        </div>
+      </div>
+
+      <div class="gravity-tray" id="gravity-tray" aria-label="Interactive Draggable Physics Chamber">
+        <article class="specimen-slab" data-slab="0">
+          <header class="slab-head">
+            <span class="slab-num">I</span>
+            <span class="slab-tag">3D Canvas</span>
+          </header>
+          <h3 class="slab-title">Three.js Stage</h3>
+          <p class="slab-copy">Capped DPR rendering, pointer inertia, and automatic tab-hidden sleep loops.</p>
+          <span class="slab-action">Drag me anywhere</span>
+        </article>
+
+        <article class="specimen-slab slab--cobalt" data-slab="1">
+          <header class="slab-head">
+            <span class="slab-num">II</span>
+            <span class="slab-tag">Physics Engine</span>
+          </header>
+          <h3 class="slab-title">Anime.js v4</h3>
+          <p class="slab-copy">Bounded draggable mechanics with release friction, spring snap, and split typography.</p>
+          <span class="slab-action">Fling against walls</span>
+        </article>
+
+        <article class="specimen-slab" data-slab="2">
+          <header class="slab-head">
+            <span class="slab-num">III</span>
+            <span class="slab-tag">Scroll Engine</span>
+          </header>
+          <h3 class="slab-title">Lenis Inertia</h3>
+          <p class="slab-copy">Normalizes trackpad and mouse wheel physics while feeding live velocity to the stage.</p>
+          <span class="slab-action">Hover for 3D tilt</span>
+        </article>
+
+        <article class="specimen-slab slab--amber" data-slab="3">
+          <header class="slab-head">
+            <span class="slab-num">IV</span>
+            <span class="slab-tag">Craft Standard</span>
+          </header>
+          <h3 class="slab-title">Zero-Build ESM</h3>
+          <p class="slab-copy">Exact pinned CDN modules running straight from GitHub Pages or Cloudflare Pages.</p>
+          <span class="slab-action">Drop with Gravity</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ROOM IV: THE MOLTEN AMBER FINALE -->
+    <section id="room-finale" class="room room-finale">
+      <div class="finale-inner">
+        <p class="museum-plaque">Room IV · Alignment</p>
+        <h2 class="finale-title">
+          Crafted in pure browser light.<br>
+          <em>Ready for any story you invent next.</em>
+        </h2>
+        <p class="finale-copy">
+          Notice how the sculpture behind the glass shifts into warm molten amber as you arrive here—connecting WebGL, scroll position, and human emotion into one quiet closing note.
+        </p>
+        <a href="#room-prism" class="return-trigger" data-scroll-to="#room-prism">
+          Return to Entrance
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/motion-lab.js"></script>
+</body>
+</html>
