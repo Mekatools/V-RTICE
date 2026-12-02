@@ -1,20 +1,76 @@
-import { animate, createDraggable, spring, stagger } from 'https://cdn.jsdelivr.net/npm/animejs@4.3.6/+esm';
+import { animate, scroll, inView, stagger } from 'https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm';
 import { createPrismStage } from './prism-stage.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // =========================================
-// 1. MONUMENTAL KINETIC WORD REVEAL
+// 1. OPTIONAL PROCEDURAL WEB AUDIO HARMONICS
 // =========================================
-function initKineticHeadline() {
-  const title = document.querySelector('[data-kinetic-title]');
-  if (!title || reducedMotion) return;
+let audioEnabled = false;
+let audioCtx = null;
+const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
 
-  const wrapWordsInNode = (node) => {
+function playHarmonicNote(index = 0, intensity = 0.08) {
+  if (!audioEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    const freq = PENTATONIC[Math.abs(index) % PENTATONIC.length];
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.005, now + 0.65);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(intensity, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.78);
+  } catch (_) {
+    // Ignore audio restrictions silently
+  }
+}
+
+const audioToggleBtn = document.getElementById('btn-audio-toggle');
+audioToggleBtn?.addEventListener('click', () => {
+  audioEnabled = !audioEnabled;
+  audioToggleBtn.setAttribute('aria-pressed', String(audioEnabled));
+  const label = audioToggleBtn.querySelector('.audio-label');
+  if (label) label.textContent = audioEnabled ? 'Harmonics: On' : 'Harmonics: Off';
+  if (audioEnabled) playHarmonicNote(4, 0.1);
+});
+
+// =========================================
+// 2. THREE.JS DICHROIC SHADER STAGE
+// =========================================
+let prismStage = null;
+try {
+  prismStage = createPrismStage({ canvas: document.getElementById('prism-canvas') });
+} catch (err) {
+  console.warn('WebGL stage unavailable:', err);
+}
+
+// =========================================
+// 3. MOTION.DEV MASKED KINETIC HEADLINE
+// =========================================
+function initHeadlineReveal() {
+  const headline = document.querySelector('[data-motion-headline]');
+  if (!headline || reducedMotion) return;
+
+  const wrapWords = (node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       const parts = node.textContent.split(/(\s+)/);
       const frag = document.createDocumentFragment();
-
       parts.forEach((part) => {
         if (!part) return;
         if (/^\s+$/.test(part)) {
@@ -34,314 +90,295 @@ function initKineticHeadline() {
     }
 
     if (node.nodeType === Node.ELEMENT_NODE) {
-      Array.from(node.childNodes).forEach(wrapWordsInNode);
+      Array.from(node.childNodes).forEach(wrapWords);
     }
   };
 
-  wrapWordsInNode(title);
+  wrapWords(headline);
 
-  const words = title.querySelectorAll('.word-inner');
+  const words = headline.querySelectorAll('.word-inner');
   if (!words.length) return;
 
-  words.forEach((w) => {
-    w.style.transform = 'translateY(115%)';
-  });
-
-  animate(words, {
-    y: ['115%', '0%'],
-    duration: 850,
-    delay: stagger(75, { start: 120 }),
-    ease: 'out(4)'
-  });
+  animate(
+    words,
+    { y: ['115%', '0%'], opacity: [0, 1] },
+    { duration: 0.85, delay: stagger(0.08, { start: 0.1 }), ease: [0.22, 1, 0.36, 1] }
+  );
 }
 
 // =========================================
-// 2. THREE.JS PRISM STAGE & EXHIBIT SWITCHER
+// 4. CHROMATIC SPECTRUM TUNER INSTRUMENT
 // =========================================
-let prismStage = null;
-const canvas = document.getElementById('prism-canvas');
-const exhibitReadout = document.getElementById('exhibit-readout');
-const exhibitButtons = document.querySelectorAll('.exhibit-btn');
+function initSpectrumInstrument() {
+  const rail = document.getElementById('spectrum-rail');
+  const thumb = document.getElementById('spectrum-thumb');
+  const readout = document.getElementById('spectrum-readout');
+  if (!rail || !thumb) return;
 
-try {
-  prismStage = createPrismStage({
-    canvas,
-    onExhibitChange: (_idx, readoutText) => {
-      if (exhibitReadout) exhibitReadout.textContent = readoutText;
+  const states = [
+    { label: 'Frequency · Dichroic Indigo', p: '#6D7CFF', s: '#2EE6D6' },
+    { label: 'Frequency · Aurora Mint', p: '#2EE6D6', s: '#70FFBA' },
+    { label: 'Frequency · Solar Plasma', p: '#FF9F43', s: '#FFE066' },
+    { label: 'Frequency · Rose Ultraviolet', p: '#FF4D8D', s: '#845EF7' }
+  ];
+
+  let lastStep = -1;
+
+  const applySpectrum = (t, triggerSound = false) => {
+    const clamped = Math.max(0, Math.min(1, t));
+    thumb.style.left = `${clamped * 100}%`;
+    rail.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+
+    const step = Math.min(states.length - 1, Math.floor(clamped * states.length));
+    const theme = states[step];
+
+    document.documentElement.style.setProperty('--accent-primary', theme.p);
+    document.documentElement.style.setProperty('--accent-secondary', theme.s);
+    if (readout) readout.textContent = theme.label;
+
+    prismStage?.setSpectrum(clamped);
+
+    if (triggerSound && step !== lastStep) {
+      lastStep = step;
+      playHarmonicNote(step + 2, 0.08);
     }
+  };
+
+  let scrubbing = false;
+
+  const updateFromPointer = (clientX) => {
+    const rect = rail.getBoundingClientRect();
+    const t = (clientX - rect.left) / Math.max(1, rect.width);
+    applySpectrum(t, true);
+  };
+
+  rail.addEventListener('pointerdown', (e) => {
+    scrubbing = true;
+    rail.setPointerCapture(e.pointerId);
+    updateFromPointer(e.clientX);
   });
-} catch (err) {
-  console.warn('WebGL stage unavailable on this device:', err);
+
+  rail.addEventListener('pointermove', (e) => {
+    if (scrubbing) updateFromPointer(e.clientX);
+  });
+
+  rail.addEventListener('pointerup', () => {
+    scrubbing = false;
+  });
+
+  rail.addEventListener('keydown', (e) => {
+    const current = Number(rail.getAttribute('aria-valuenow') || 18) / 100;
+    if (e.key === 'ArrowRight') applySpectrum(current + 0.08, true);
+    if (e.key === 'ArrowLeft') applySpectrum(current - 0.08, true);
+  });
+
+  applySpectrum(0.18, false);
 }
 
-exhibitButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const index = Number(btn.dataset.exhibit || 0);
-    exhibitButtons.forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-selected', String(active));
+// =========================================
+// 5. MOTION.DEV SPRING SYNTHESIZER & SLINGSHOT
+// =========================================
+function initSpringSynthesizer() {
+  const field = document.getElementById('slingshot-field');
+  const constellation = document.getElementById('shard-constellation');
+  const orb = document.getElementById('slingshot-orb');
+  const inputBounce = document.getElementById('input-bounce');
+  const inputStiffness = document.getElementById('input-stiffness');
+  const inputWarp = document.getElementById('input-warp');
+  const valBounce = document.getElementById('val-bounce');
+  const valStiffness = document.getElementById('val-stiffness');
+  const valWarp = document.getElementById('val-warp');
+  const btnCascade = document.getElementById('btn-cascade');
+
+  if (!field || !constellation || !orb) return;
+
+  // Build 12 radial glass blades
+  const SHARD_COUNT = 12;
+  const shards = [];
+  for (let i = 0; i < SHARD_COUNT; i++) {
+    const shard = document.createElement('div');
+    shard.className = 'glass-shard';
+    const angleDeg = (i / SHARD_COUNT) * 360;
+    const rad = (angleDeg * Math.PI) / 180;
+    const radius = 128;
+    const baseX = Math.cos(rad) * radius - 34;
+    const baseY = Math.sin(rad) * radius - 9;
+
+    shard.dataset.baseX = String(baseX);
+    shard.dataset.baseY = String(baseY);
+    shard.dataset.angle = String(angleDeg);
+    shard.style.transform = `translate3d(${baseX}px, ${baseY}px, 0) rotate(${angleDeg}deg)`;
+    constellation.appendChild(shard);
+    shards.push(shard);
+  }
+
+  let springBounce = Number(inputBounce?.value || 0.62);
+  let springStiffness = Number(inputStiffness?.value || 260);
+
+  inputBounce?.addEventListener('input', () => {
+    springBounce = Number(inputBounce.value);
+    if (valBounce) valBounce.textContent = springBounce.toFixed(2);
+  });
+
+  inputStiffness?.addEventListener('input', () => {
+    springStiffness = Number(inputStiffness.value);
+    if (valStiffness) valStiffness.textContent = String(springStiffness);
+  });
+
+  inputWarp?.addEventListener('input', () => {
+    const warp = Number(inputWarp.value);
+    if (valWarp) valWarp.textContent = warp.toFixed(1);
+    prismStage?.setWarp(warp);
+  });
+
+  function fireRadialCascade(power = 1.0) {
+    prismStage?.triggerShockwave(power);
+    playHarmonicNote(Math.floor(Math.random() * PENTATONIC.length), 0.11);
+
+    if (reducedMotion) return;
+
+    shards.forEach((shard, idx) => {
+      const baseX = Number(shard.dataset.baseX);
+      const baseY = Number(shard.dataset.baseY);
+      const angle = Number(shard.dataset.angle);
+      const rad = (angle * Math.PI) / 180;
+      const push = 44 * power;
+
+      animate(
+        shard,
+        {
+          x: [baseX + Math.cos(rad) * push, baseX],
+          y: [baseY + Math.sin(rad) * push, baseY],
+          rotate: [angle + 28 * power, angle],
+          scale: [1.35, 1]
+        },
+        {
+          type: 'spring',
+          bounce: springBounce,
+          stiffness: springStiffness,
+          delay: idx * 0.025
+        }
+      );
     });
-    prismStage?.setExhibit(index);
+  }
+
+  btnCascade?.addEventListener('click', () => {
+    fireRadialCascade(1.25);
   });
-});
 
-// =========================================
-// 3. LENIS SMOOTH SCROLL + OPPOSING VELOCITY MARQUEES
-// =========================================
-let lenis = null;
-let scrollVelocity = 0;
-let lastNativeScrollY = window.scrollY;
+  // Slingshot drag & spring release powered by Motion.dev
+  let pulling = false;
+  let startX = 0;
+  let startY = 0;
+  let pullX = 0;
+  let pullY = 0;
 
-function handleScrollTelemetry(scrollPos, velocity) {
-  scrollVelocity = velocity;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const progress = scrollPos / maxScroll;
+  orb.addEventListener('pointerdown', (e) => {
+    pulling = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    orb.setPointerCapture(e.pointerId);
+  });
 
-  prismStage?.setScrollProgress(progress);
-  document.body.classList.toggle('is-amber-finale', progress > 0.72);
+  window.addEventListener('pointermove', (e) => {
+    if (!pulling) return;
+    const maxPull = 120;
+    const rawX = e.clientX - startX;
+    const rawY = e.clientY - startY;
+    const dist = Math.hypot(rawX, rawY) || 1;
+    const clampedDist = Math.min(maxPull, dist);
+
+    pullX = (rawX / dist) * clampedDist;
+    pullY = (rawY / dist) * clampedDist;
+
+    orb.style.transform = `translate3d(${pullX}px, ${pullY}px, 0) scale(${1 + clampedDist / 500})`;
+
+    // Pull glass blades magnetically toward tension vector
+    shards.forEach((shard) => {
+      const bx = Number(shard.dataset.baseX);
+      const by = Number(shard.dataset.baseY);
+      const ang = Number(shard.dataset.angle);
+      shard.style.transform = `translate3d(${bx + pullX * 0.28}px, ${by + pullY * 0.28}px, 0) rotate(${ang}deg)`;
+    });
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!pulling) return;
+    pulling = false;
+
+    const tension = Math.min(1.5, Math.hypot(pullX, pullY) / 75);
+
+    animate(
+      orb,
+      { x: [pullX, 0], y: [pullY, 0], scale: [1.12, 1] },
+      { type: 'spring', bounce: springBounce, stiffness: springStiffness }
+    );
+
+    fireRadialCascade(Math.max(0.55, tension));
+    pullX = 0;
+    pullY = 0;
+  });
 }
 
-async function initLenis() {
+// =========================================
+// 6. MOTION.DEV SCROLL() & INVIEW() CHOREOGRAPHY
+// =========================================
+function initScrollOrchestration() {
+  // Link overall page scroll directly to WebGL camera dolly
+  scroll((progress) => {
+    prismStage?.setScrollProgress(progress);
+  });
+
   if (reducedMotion) return;
-  try {
-    const { default: Lenis } = await import('https://cdn.jsdelivr.net/npm/lenis@1.3.26/+esm');
-    lenis = new Lenis({
-      duration: 1.15,
-      smoothWheel: true,
-      lerp: 0.09
-    });
 
-    lenis.on('scroll', (e) => {
-      handleScrollTelemetry(e.scroll, e.velocity);
-    });
-  } catch (err) {
-    console.warn('Lenis CDN fallback to native scroll:', err);
-    window.addEventListener(
-      'scroll',
-      () => {
-        const currentY = window.scrollY;
-        const delta = currentY - lastNativeScrollY;
-        lastNativeScrollY = currentY;
-        handleScrollTelemetry(currentY, delta * 0.4);
-      },
-      { passive: true }
+  const velocitySection = document.getElementById('stage-velocity');
+  const scrubLeft = document.getElementById('scrub-left');
+  const scrubRight = document.getElementById('scrub-right');
+
+  if (velocitySection && scrubLeft && scrubRight) {
+    scroll(
+      animate(scrubLeft, { x: ['14vw', '-24vw'] }),
+      { target: velocitySection, offset: ['start end', 'end start'] }
+    );
+
+    scroll(
+      animate(scrubRight, { x: ['-24vw', '14vw'] }),
+      { target: velocitySection, offset: ['start end', 'end start'] }
     );
   }
-}
 
-// Smooth jump navigation
-document.querySelectorAll('[data-scroll-to]').forEach((link) => {
-  link.addEventListener('click', (e) => {
-    const targetSelector = link.getAttribute('data-scroll-to');
-    const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
-    if (!targetEl) return;
-
-    e.preventDefault();
-    if (lenis) {
-      lenis.scrollTo(targetEl, { offset: -36 });
-    } else {
-      targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
-  });
-});
-
-// Velocity-driven dual marquees
-const marqueeTracks = Array.from(document.querySelectorAll('.marquee-track[data-marquee]')).map(
-  (el) => ({
-    el,
-    direction: Number(el.dataset.marquee || 1),
-    offsetPct: 0
-  })
-);
-
-let motionLoopId = null;
-let lastFrameTime = performance.now();
-
-function tickMotionLoop(now) {
-  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-  lastFrameTime = now;
-
-  if (lenis && !document.hidden) {
-    lenis.raf(now);
-  }
-
-  // Smoothly decay native fallback velocity
-  scrollVelocity *= 0.92;
-
-  if (!reducedMotion && !document.hidden) {
-    const velocityBoost = Math.max(-18, Math.min(18, scrollVelocity * 0.35));
-
-    marqueeTracks.forEach((track) => {
-      const baseSpeed = 4.5; // % per second
-      const step = (baseSpeed + Math.abs(velocityBoost) * 1.4) * dt;
-      const sign = Math.abs(velocityBoost) > 0.6 ? Math.sign(velocityBoost) * track.direction : track.direction;
-
-      track.offsetPct += step * sign;
-      if (track.offsetPct <= -50) track.offsetPct += 50;
-      if (track.offsetPct >= 0) track.offsetPct -= 50;
-
-      track.el.style.transform = `translate3d(${track.offsetPct}%, 0, 0)`;
-    });
-  }
-
-  motionLoopId = requestAnimationFrame(tickMotionLoop);
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    lastFrameTime = performance.now();
-  }
-});
-
-// =========================================
-// 4. ROOM III: GRAVITY & 3D TILT WORKBENCH
-// =========================================
-function initGravityWorkbench() {
-  const tray = document.getElementById('gravity-tray');
-  const slabs = Array.from(document.querySelectorAll('.specimen-slab'));
-  const btnCalm = document.getElementById('btn-mode-calm');
-  const btnDrop = document.getElementById('btn-mode-drop');
-  const btnReset = document.getElementById('btn-tray-reset');
-
-  if (!tray || !slabs.length) return;
-
-  let isDraggingAny = false;
-
-  const draggables = slabs.map((slab) => {
-    const instance = createDraggable(slab, {
-      container: '#gravity-tray',
-      containerPadding: [16, 16, 16, 16],
-      containerFriction: 0.72,
-      releaseContainerFriction: 0.22,
-      velocityMultiplier: 1.35,
-      releaseEase: spring({ bounce: 0.5, duration: 560 }),
-      onGrab: () => {
-        isDraggingAny = true;
-        animate(slab, {
-          rotateX: 0,
-          rotateY: 0,
-          scale: 1.03,
-          duration: 180,
-          ease: 'out(3)'
-        });
+  // Horizon finale arrival bloom
+  const horizonCard = document.getElementById('horizon-content');
+  if (horizonCard) {
+    inView(
+      horizonCard,
+      () => {
+        animate(
+          horizonCard,
+          { scale: [0.94, 1], opacity: [0.4, 1] },
+          { type: 'spring', bounce: 0.45, stiffness: 200 }
+        );
+        prismStage?.triggerShockwave(0.8);
       },
-      onRelease: () => {
-        isDraggingAny = false;
-        animate(slab, {
-          scale: 1,
-          duration: 240,
-          ease: spring({ bounce: 0.4 })
-        });
-      }
-    });
-
-    // Tactile 3D perspective tilt on hover
-    if (!reducedMotion) {
-      slab.addEventListener('pointermove', (e) => {
-        if (isDraggingAny) return;
-        const rect = slab.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-
-        animate(slab, {
-          rotateY: nx * 10,
-          rotateX: -ny * 10,
-          duration: 200,
-          ease: 'out(3)'
-        });
-      });
-
-      slab.addEventListener('pointerleave', () => {
-        if (isDraggingAny) return;
-        animate(slab, {
-          rotateX: 0,
-          rotateY: 0,
-          duration: 380,
-          ease: spring({ bounce: 0.35 })
-        });
-      });
-    }
-
-    return instance;
-  });
-
-  function setModeButton(activeBtn) {
-    [btnCalm, btnDrop].forEach((b) => b?.classList.toggle('is-selected', b === activeBtn));
+      { amount: 0.35 }
+    );
   }
 
-  btnDrop?.addEventListener('click', () => {
-    setModeButton(btnDrop);
-    const trayRect = tray.getBoundingClientRect();
-    const tiltAngles = [-2.5, 1.8, -1.6, 2.4];
-
-    slabs.forEach((slab, idx) => {
-      const slabRect = slab.getBoundingClientRect();
-      const currentY = Number(draggables[idx].y || 0);
-      const distanceToFloor = Math.max(0, trayRect.bottom - slabRect.bottom - 18);
-      const targetY = currentY + distanceToFloor;
-
-      animate(slab, {
-        y: targetY,
-        rotate: tiltAngles[idx % tiltAngles.length],
-        rotateX: 0,
-        rotateY: 0,
-        duration: 760,
-        delay: idx * 55,
-        ease: spring({ bounce: 0.55 }),
-        onComplete: () => {
-          draggables[idx].setY(targetY);
-        }
-      });
-    });
-  });
-
-  btnCalm?.addEventListener('click', () => {
-    setModeButton(btnCalm);
-    const suspensionOffsets = [12, 46, 20, 54];
-
-    slabs.forEach((slab, idx) => {
-      const targetY = suspensionOffsets[idx % suspensionOffsets.length];
-      animate(slab, {
-        y: targetY,
-        rotate: 0,
-        rotateX: 0,
-        rotateY: 0,
-        duration: 720,
-        delay: idx * 45,
-        ease: spring({ bounce: 0.38 }),
-        onComplete: () => {
-          draggables[idx].setY(targetY);
-        }
-      });
-    });
-  });
-
-  btnReset?.addEventListener('click', () => {
-    setModeButton(btnCalm);
-    slabs.forEach((slab, idx) => {
-      animate(slab, {
-        x: 0,
-        y: 0,
-        rotate: 0,
-        rotateX: 0,
-        rotateY: 0,
-        scale: 1,
-        duration: 650,
-        delay: idx * 40,
-        ease: spring({ bounce: 0.42 }),
-        onComplete: () => {
-          draggables[idx].reset();
-        }
-      });
-    });
+  document.getElementById('btn-bloom')?.addEventListener('click', () => {
+    prismStage?.triggerShockwave(1.5);
+    playHarmonicNote(5, 0.12);
+    animate(
+      horizonCard,
+      { scale: [0.97, 1.02, 1] },
+      { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+    );
   });
 }
 
 // =========================================
 // BOOTSTRAP CONSERVATORY
 // =========================================
-initKineticHeadline();
-initLenis();
-initGravityWorkbench();
-motionLoopId = requestAnimationFrame(tickMotionLoop);
+initHeadlineReveal();
+initSpectrumInstrument();
+initSpringSynthesizer();
+initScrollOrchestration();
