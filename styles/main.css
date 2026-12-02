@@ -1,17 +1,17 @@
 :root {
-  --stone: #ECE8E1;
-  --stone-deep: #DFD9CE;
-  --stone-card: #F6F3EE;
-  --ink: #141413;
-  --ink-soft: #5C574F;
-  --cobalt: #1B3BF5;
-  --amber: #F29F05;
-  --hairline: rgba(20, 20, 19, 0.12);
+  --bg-deep: #070913;
+  --glass: rgba(16, 20, 38, 0.46);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --text-main: #F5F7FF;
+  --text-muted: rgba(235, 240, 255, 0.66);
 
+  --accent-primary: #6D7CFF;
+  --accent-secondary: #2EE6D6;
+  --accent-warm: #FF9F43;
+
+  --font-display: 'Syne', sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-
-  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 *,
@@ -21,232 +21,31 @@
 }
 
 html {
-  background-color: var(--stone);
-  color: var(--ink);
+  background-color: var(--bg-deep);
+  color: var(--text-main);
   font-family: var(--font-sans);
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   overflow-x: hidden;
-  background: radial-gradient(circle at 75% 18%, rgba(242, 159, 5, 0.08), transparent 45%),
-              radial-gradient(circle at 20% 60%, rgba(27, 59, 245, 0.05), transparent 50%),
-              var(--stone);
-  transition: background-color 0.9s var(--ease-architectural);
-}
-
-body.is-amber-finale {
-  background-color: #EAE1D3;
+  background-color: var(--bg-deep);
 }
 
 /* =========================================
-   MINIMAL ARCHITECTURAL NAVIGATION
+   FULL-BLEED WEBGL & VOLUMETRIC AURA BACKDROP
    ========================================= */
-.gallery-nav {
+.webgl-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(236, 232, 225, 0.72);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.brand-mark {
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.room-links {
-  display: flex;
-  gap: clamp(1rem, 2.5vw, 2.25rem);
-}
-
-.room-links a {
-  position: relative;
-  font-size: 0.88rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  color: var(--ink-soft);
-  transition: color 0.3s ease;
-}
-
-.room-links a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 1.5px;
-  background: var(--cobalt);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.35s var(--ease-architectural);
-}
-
-.room-links a:hover,
-.room-links a:focus-visible {
-  color: var(--ink);
-}
-
-.room-links a:hover::after,
-.room-links a:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* =========================================
-   SHARED MUSEUM TYPOGRAPHY
-   ========================================= */
-.room {
-  position: relative;
-  padding: clamp(5.5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem);
-}
-
-.museum-plaque {
-  margin: 0 0 1rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.monumental-title {
-  margin: 0 0 1.4rem;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(3.3rem, 7.2vw, 6.8rem);
-  line-height: 0.94;
-  letter-spacing: -0.025em;
-}
-
-.monumental-title em {
-  font-style: italic;
-  color: var(--cobalt);
-}
-
-.monumental-title .word-clip {
-  display: inline-block;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
-  vertical-align: bottom;
-}
-
-.monumental-title .word-inner {
-  display: inline-block;
-}
-
-.section-title {
-  margin: 0 0 1rem;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 4.8vw, 4.3rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-}
-
-.editorial-lead,
-.editorial-note {
-  margin: 0;
-  max-width: 44ch;
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  line-height: 1.62;
-  color: var(--ink-soft);
-}
-
-/* =========================================
-   ROOM I: PINNED 3D PRISM STAGE
-   ========================================= */
-.room-prism {
-  min-height: 100svh;
-  padding-top: clamp(6.5rem, 11vw, 9rem);
-  display: flex;
-  align-items: center;
-}
-
-.prism-stage-grid {
-  width: 100%;
-  max-width: 1380px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-
-.exhibit-switcher {
-  margin-top: 2.25rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  max-width: 32rem;
-}
-
-.exhibit-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.9rem 1.05rem;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: rgba(246, 243, 238, 0.75);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.35s var(--ease-architectural),
-              border-color 0.3s ease,
-              background-color 0.3s ease,
-              color 0.3s ease;
-}
-
-.exhibit-btn .roman {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.15rem;
-  color: var(--ink-soft);
-  min-width: 1.4rem;
-}
-
-.exhibit-btn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(20, 20, 19, 0.35);
-}
-
-.exhibit-btn.is-active {
-  background: var(--ink);
-  color: var(--stone);
-  border-color: var(--ink);
-}
-
-.exhibit-btn.is-active .roman {
-  color: var(--amber);
-}
-
-.prism-viewport {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 4.3;
-  max-height: 76svh;
-  border-radius: 24px;
-  border: 1px solid var(--hairline);
-  background: radial-gradient(circle at 50% 42%, #FAF8F4 0%, var(--stone-deep) 100%);
-  overflow: hidden;
-  box-shadow: 0 30px 70px rgba(20, 20, 19, 0.08);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(109, 124, 255, 0.24), transparent 48%),
+    radial-gradient(circle at 82% 76%, rgba(46, 230, 214, 0.16), transparent 50%),
+    radial-gradient(circle at 52% 48%, rgba(18, 22, 48, 0.92), #060811 85%);
 }
 
 #prism-canvas {
@@ -254,315 +53,567 @@ body.is-amber-finale {
   width: 100%;
   height: 100%;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 #prism-canvas:active {
   cursor: grabbing;
 }
 
-.stage-hint {
+.aura-veil {
   position: absolute;
-  left: 1.25rem;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--accent-primary) 18%, transparent),
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+  filter: blur(55px);
+  transition: background 0.8s ease;
+}
+
+/* =========================================
+   MINIMAL FLOATING HEADER
+   ========================================= */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem clamp(1.25rem, 4vw, 3.25rem);
+  background: linear-gradient(to bottom, rgba(7, 9, 19, 0.72), transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  color: var(--text-main);
+}
+
+.stage-nav {
+  display: flex;
+  gap: clamp(0.9rem, 2.5vw, 2rem);
+}
+
+.stage-nav a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color 0.25s ease;
+}
+
+.stage-nav a:hover {
+  color: var(--text-main);
+}
+
+.audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.audio-toggle[aria-pressed="true"] {
+  border-color: var(--accent-secondary);
+}
+
+.audio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.audio-toggle[aria-pressed="true"] .audio-dot {
+  background: var(--accent-secondary);
+  box-shadow: 0 0 12px var(--accent-secondary);
+}
+
+/* =========================================
+   SHARED LAYERED STAGE STRUCTURE
+   ========================================= */
+main {
+  position: relative;
+  z-index: 10;
+}
+
+.stage {
+  position: relative;
+  padding: clamp(5rem, 9vw, 7.5rem) clamp(1.25rem, 4vw, 3.25rem);
+}
+
+.whisper-tag {
+  margin: 0 0 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+}
+
+/* =========================================
+   STAGE I: EDGE-FRAMED FULL-BLEED ENTRANCE
+   ========================================= */
+.stage-resonance {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(5.8rem, 10vw, 7.5rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3rem);
   pointer-events: none;
 }
 
-.hint-pill,
-.hint-state {
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  background: rgba(236, 232, 225, 0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--hairline);
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--ink);
+.resonance-top {
+  max-width: 48rem;
 }
 
-.hint-state {
-  color: var(--cobalt);
+.display-monolith {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 7.8vw, 6.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-shadow: 0 16px 48px rgba(4, 6, 16, 0.65);
+}
+
+.display-monolith em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: transparent;
+  background: linear-gradient(120deg, #FFFFFF 10%, var(--accent-secondary) 55%, var(--accent-primary) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-right: 0.08em;
+}
+
+/* Generous padding prevents descender clipping on g, y, p */
+.word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.word-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.resonance-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  pointer-events: auto;
+}
+
+.spectrum-instrument {
+  width: min(100%, 26rem);
+  padding: 1rem 1.2rem;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.spectrum-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+#spectrum-readout {
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.spectrum-rail {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5468FF 0%, #2EE6D6 35%, #FF9F43 68%, #FF4D8D 100%);
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.spectrum-glow {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: inherit;
+  filter: blur(10px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.spectrum-thumb {
+  position: absolute;
+  top: 50%;
+  left: 18%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--bg-deep);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.edge-caption {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-shadow: 0 2px 12px rgba(7, 9, 19, 0.9);
 }
 
 /* =========================================
-   ROOM II: OPPOSING VELOCITY MARQUEE GALLERY
+   STAGE II: MOTION.DEV SPRING SYNTHESIZER
    ========================================= */
-.room-velocity {
-  padding-left: 0;
-  padding-right: 0;
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  overflow: hidden;
-}
-
-.velocity-intro {
-  max-width: 1380px;
-  margin: 0 auto 3.5rem;
-  padding: 0 clamp(1.25rem, 4vw, 3.5rem);
-}
-
-.marquee-ribbon {
+.stage-synth {
+  min-height: 95svh;
   display: flex;
-  overflow: hidden;
-  padding: 1.1rem 0;
-  border-top: 1px solid var(--hairline);
-  user-select: none;
+  align-items: center;
 }
 
-.marquee-ribbon--accent {
-  border-bottom: 1px solid var(--hairline);
-  background: var(--ink);
-  color: var(--stone);
+.synth-layout {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
 }
 
-.marquee-track {
-  display: flex;
-  align-items: baseline;
-  gap: clamp(1.8rem, 4vw, 3.5rem);
-  white-space: nowrap;
-  will-change: transform;
-  font-size: clamp(2.1rem, 5vw, 4.4rem);
-  font-weight: 500;
+.synth-controls-panel {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 24px;
+  border: 1px solid var(--glass-border);
+  background: rgba(10, 13, 27, 0.62);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.stage-heading {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  line-height: 1.05;
   letter-spacing: -0.02em;
 }
 
-.marquee-track .serif-italic {
+.stage-heading em {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--cobalt);
+  color: var(--accent-warm);
 }
 
-.marquee-ribbon--accent .serif-italic {
-  color: var(--amber);
+.stage-copy {
+  margin: 0 0 1.8rem;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--text-muted);
 }
 
-/* =========================================
-   ROOM III: THE GRAVITY & 3D TILT WORKBENCH
-   ========================================= */
-.room-gravity {
-  max-width: 1480px;
-  margin: 0 auto;
-}
-
-.gravity-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  margin-bottom: 2.5rem;
-}
-
-.gravity-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.control-btn {
-  padding: 0.78rem 1.2rem;
-  border-radius: 999px;
-  border: 1px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-architectural);
-}
-
-.control-btn:hover {
-  transform: translateY(-2px);
-}
-
-.control-btn.is-selected {
-  background: var(--ink);
-  color: var(--stone);
-}
-
-.control-btn--ghost {
-  border-color: var(--hairline);
-  color: var(--ink-soft);
-}
-
-.gravity-tray {
-  position: relative;
-  min-height: 520px;
-  padding: 2rem;
-  border-radius: 26px;
-  border: 1px solid var(--hairline);
-  background:
-    linear-gradient(to right, rgba(20, 20, 19, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(to bottom, rgba(20, 20, 19, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
-    var(--stone-deep);
+.tuner-sliders {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1.5rem;
-  align-content: start;
-  overflow: hidden;
-  perspective: 1100px;
+  gap: 1.1rem;
+  margin-bottom: 1.8rem;
 }
 
-.specimen-slab {
-  position: relative;
-  z-index: 2;
-  padding: 1.6rem;
-  border-radius: 18px;
-  border: 1px solid rgba(20, 20, 19, 0.14);
-  background: var(--stone-card);
-  color: var(--ink);
-  box-shadow: 0 18px 38px rgba(20, 20, 19, 0.08);
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: box-shadow 0.3s ease;
+.tuner-row {
+  display: grid;
+  gap: 0.4rem;
 }
 
-.specimen-slab:active {
-  cursor: grabbing;
-  z-index: 10;
-  box-shadow: 0 28px 55px rgba(20, 20, 19, 0.16);
-}
-
-.slab--cobalt {
-  background: var(--cobalt);
-  color: #F8F7F4;
-  border-color: transparent;
-}
-
-.slab--amber {
-  background: var(--amber);
-  color: var(--ink);
-  border-color: transparent;
-}
-
-.slab-head {
+.tuner-label {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.78;
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
-.slab-num {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.2rem;
-}
-
-.slab-title {
-  margin: 0 0 0.65rem;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: 1.9rem;
-  line-height: 1.08;
-}
-
-.slab-copy {
-  margin: 0 0 1.6rem;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  opacity: 0.86;
-}
-
-.slab-action {
-  display: inline-block;
-  font-size: 0.78rem;
+.tuner-label strong {
+  color: var(--text-main);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  padding-top: 0.75rem;
-  border-top: 1px solid currentColor;
-  opacity: 0.72;
+}
+
+.tuner-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-secondary);
+  cursor: pointer;
+}
+
+.cascade-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1.65rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(125deg, var(--accent-primary), var(--accent-secondary));
+  color: #060811;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(46, 230, 214, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cascade-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(46, 230, 214, 0.36);
+}
+
+.slingshot-field {
+  position: relative;
+  height: clamp(400px, 56vh, 560px);
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  background: radial-gradient(circle at 50% 50%, rgba(109, 124, 255, 0.12), rgba(7, 9, 19, 0.58) 72%);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shard-constellation {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glass-shard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(46, 230, 214, 0.14));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+
+.slingshot-anchor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.slingshot-orb {
+  position: relative;
+  z-index: 4;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: radial-gradient(circle at 32% 30%, #FFFFFF, var(--accent-secondary) 45%, var(--accent-primary) 100%);
+  color: #060811;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 0 42px rgba(46, 230, 214, 0.42);
+  will-change: transform;
+}
+
+.slingshot-orb:active {
+  cursor: grabbing;
 }
 
 /* =========================================
-   ROOM IV: MOLTEN AMBER FINALE
+   STAGE III: MOTION.DEV SCROLL-SCRUBBED PARALLAX
    ========================================= */
-.room-finale {
-  min-height: 75svh;
+.stage-velocity {
+  height: 145svh;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.velocity-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  overflow: hidden;
+}
+
+.centered-tag {
+  text-align: center;
+}
+
+.scrub-track {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1.8rem, 4vw, 3.8rem);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.8rem, 7vw, 6.2rem);
+  letter-spacing: -0.03em;
+  will-change: transform;
+}
+
+.scrub-track em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-secondary);
+}
+
+.scrub-track--right {
+  color: rgba(245, 247, 255, 0.32);
+}
+
+.scrub-track--right em {
+  color: var(--accent-warm);
+}
+
+.velocity-sub {
+  margin: 1rem auto 0;
+  padding: 0 1.25rem;
+  max-width: 48ch;
+  text-align: center;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* =========================================
+   STAGE IV: CHROMATIC HORIZON FINALE
+   ========================================= */
+.stage-horizon {
+  min-height: 85svh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  border-top: 1px solid var(--hairline);
-  background: radial-gradient(circle at 50% 55%, rgba(242, 159, 5, 0.22), transparent 62%);
 }
 
-.finale-inner {
-  max-width: 56rem;
+.horizon-content {
+  max-width: 52rem;
+  padding: clamp(2rem, 4vw, 3.2rem);
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  background: rgba(8, 10, 22, 0.52);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
-.finale-title {
-  margin: 0 0 1.5rem;
+.horizon-title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 5.2vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.horizon-title em {
   font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.8rem, 6vw, 5.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-}
-
-.finale-title em {
   font-style: italic;
-  color: var(--cobalt);
+  font-weight: 400;
+  color: var(--accent-warm);
 }
 
-.finale-copy {
-  margin: 0 auto 2.5rem;
-  max-width: 50ch;
-  font-size: 1.05rem;
+.horizon-copy {
+  margin: 0 auto 2rem;
+  max-width: 48ch;
+  font-size: 1rem;
   line-height: 1.65;
-  color: var(--ink-soft);
+  color: var(--text-muted);
 }
 
-.return-trigger {
-  display: inline-block;
-  padding: 0.95rem 1.8rem;
+.horizon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ghost-link {
+  padding: 0.9rem 1.5rem;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--stone);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  transition: transform 0.35s var(--ease-architectural), background-color 0.3s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
-.return-trigger:hover {
-  transform: translateY(-3px);
-  background: var(--cobalt);
+.ghost-link:hover {
+  border-color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* =========================================
-   RESPONSIVE & REDUCED MOTION
+   RESPONSIVE & ACCESSIBILITY
    ========================================= */
-@media (max-width: 920px) {
-  .prism-stage-grid {
+@media (max-width: 900px) {
+  .stage-nav {
+    display: none;
+  }
+
+  .synth-layout {
     grid-template-columns: 1fr;
   }
 
-  .prism-viewport {
-    aspect-ratio: 1 / 1;
-    max-height: 55svh;
-  }
-
-  .exhibit-switcher {
-    grid-template-columns: 1fr;
-  }
-
-  .gravity-tray {
-    min-height: 680px;
+  .slingshot-field {
+    height: 360px;
   }
 }
 
