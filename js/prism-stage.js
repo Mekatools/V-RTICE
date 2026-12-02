@@ -1,32 +1,116 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js';
 
-const EXHIBIT_META = [
-  {
-    readout: 'Exhibit I · Cobalt Studio Light',
-    accentColor: 0x1b3bf5,
-    baseScale: 1
-  },
-  {
-    readout: 'Exhibit II · Kinetic Topology',
-    accentColor: 0x3b5bff,
-    baseScale: 1
-  },
-  {
-    readout: 'Exhibit III · Architectural Monolith',
-    accentColor: 0xf29f05,
-    baseScale: 1
-  },
-  {
-    readout: 'Exhibit IV · Molten Solar Alignment',
-    accentColor: 0xf29f05,
-    baseScale: 1
+const VERTEX_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uWarp;
+  uniform float uShockwave;
+
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+  varying float vDisplacement;
+
+  float harmonicWave(vec3 p, float t) {
+    float w1 = sin(p.x * 2.4 + t * 1.15) * cos(p.y * 2.1 - t * 0.9);
+    float w2 = sin(p.z * 2.8 - t * 1.35) * cos(p.x * 1.9 + t * 0.75);
+    float w3 = sin((p.x + p.y + p.z) * 1.7 + t * 0.85);
+    return (w1 + w2 * 0.7 + w3 * 0.45) * 0.14;
   }
+
+  void main() {
+    vec3 pos = position;
+    float wave = harmonicWave(pos, uTime) * uWarp;
+    float pulse = sin(length(pos) * 5.0 - uTime * 7.0) * 0.12 * uShockwave;
+    float disp = wave + pulse;
+
+    pos += normal * disp;
+    vDisplacement = disp;
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    vViewPos = -mvPos.xyz;
+    vNormalView = normalize(normalMatrix * normal);
+
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  uniform float uTime;
+  uniform float uSpectrum;
+  uniform float uShockwave;
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  uniform vec3 uColorC;
+
+  varying vec3 vNormalView;
+  varying vec3 vViewPos;
+  varying float vDisplacement;
+
+  void main() {
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewPos);
+
+    float ndotv = clamp(dot(N, V), 0.0, 1.0);
+    float fresnel = pow(1.0 - ndotv, 2.35);
+
+    // Chromatic thin-film interference shift
+    float film = fract(ndotv * 1.15 + vDisplacement * 2.8 + uSpectrum + uTime * 0.04);
+    vec3 spectral = mix(uColorA, uColorB, smoothstep(0.0, 0.55, film));
+    spectral = mix(spectral, uColorC, smoothstep(0.5, 1.0, film));
+
+    // Specular rim & deep obsidian glass core
+    vec3 core = mix(vec3(0.03, 0.04, 0.10), uColorA * 0.38, ndotv);
+    vec3 lightDir = normalize(vec3(0.6, 0.8, 0.7));
+    float spec = pow(max(dot(reflect(-lightDir, N), V), 0.0), 28.0);
+
+    vec3 finalColor = core + spectral * (fresnel * 1.45 + 0.18) + vec3(1.0) * spec * 0.75;
+    finalColor += uColorB * uShockwave * 0.45;
+
+    gl_FragColor = vec4(finalColor, 0.94);
+  }
+`;
+
+const PARTICLE_VERT = /* glsl */ `
+  uniform float uTime;
+  attribute float aScale;
+  varying float vAlpha;
+
+  void main() {
+    vec3 p = position;
+    float angle = uTime * 0.12 * aScale;
+    float c = cos(angle);
+    float s = sin(angle);
+    p.xz = mat2(c, -s, s, c) * p.xz;
+    p.y += sin(uTime * 0.7 + position.x * 2.0) * 0.15;
+
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = (22.0 * aScale) / max(1.0, -mvPos.z);
+    vAlpha = 0.25 + 0.55 * abs(sin(uTime * 0.8 + aScale * 6.0));
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const PARTICLE_FRAG = /* glsl */ `
+  uniform vec3 uParticleColor;
+  varying float vAlpha;
+
+  void main() {
+    float dist = length(gl_PointCoord - vec2(0.5));
+    if (dist > 0.5) discard;
+    float glow = smoothstep(0.5, 0.05, dist);
+    gl_FragColor = vec4(uParticleColor, glow * vAlpha);
+  }
+`;
+
+const PALETTE_STOPS = [
+  { a: 0x5468ff, b: 0x2ee6d6, c: 0xb983ff }, // Dichroic Indigo
+  { a: 0x2ee6d6, b: 0x70ffba, c: 0x5468ff }, // Aurora Cyan
+  { a: 0xff9f43, b: 0xff4d8d, c: 0xffe066 }, // Solar Plasma
+  { a: 0xff4d8d, b: 0x845ef7, c: 0x2ee6d6 }  // Rose Ultraviolet
 ];
 
-export function createPrismStage({ canvas, onExhibitChange }) {
+export function createPrismStage({ canvas }) {
   if (!canvas) return null;
 
-  const viewport = canvas.parentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const renderer = new THREE.WebGLRenderer({
@@ -37,307 +121,227 @@ export function createPrismStage({ canvas, onExhibitChange }) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+  camera.position.set(0, 0, 5.2);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 0.15, 5.4);
+  // Sculptural liquid-crystal core
+  const crystalGroup = new THREE.Group();
+  scene.add(crystalGroup);
 
-  // Studio architectural lighting
-  const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xb8afa2, 1.65);
-  scene.add(hemiLight);
-
-  const keyLight = new THREE.DirectionalLight(0xfff7ea, 2.3);
-  keyLight.position.set(3.2, 4.2, 4.5);
-  scene.add(keyLight);
-
-  const accentLight = new THREE.PointLight(0x1b3bf5, 9, 14, 1.4);
-  accentLight.position.set(-2.6, -1.2, 2.8);
-  scene.add(accentLight);
-
-  const rimLight = new THREE.PointLight(0xf29f05, 5.5, 14, 1.5);
-  rimLight.position.set(2.8, 1.8, -1.8);
-  scene.add(rimLight);
-
-  // Shared tactile materials
-  const travertineMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xf6f3ee,
-    roughness: 0.24,
-    metalness: 0.08,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.18
-  });
-
-  const cobaltMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x1b3bf5,
-    roughness: 0.22,
-    metalness: 0.35,
-    clearcoat: 0.85
-  });
-
-  const amberMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xf29f05,
-    roughness: 0.26,
-    metalness: 0.45,
-    clearcoat: 0.8
-  });
-
-  const obsidianMaterial = new THREE.MeshStandardMaterial({
-    color: 0x1a1918,
-    roughness: 0.38,
-    metalness: 0.55
-  });
-
-  const wireMaterial = new THREE.MeshBasicMaterial({
-    color: 0x141413,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.22
-  });
-
-  // Master sculpture pivot
-  const sculpturePivot = new THREE.Group();
-  scene.add(sculpturePivot);
-
-  // Exhibit 0: Refraction Octahedron
-  const exhibit0 = new THREE.Group();
-  const outerCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.18, 0), travertineMaterial);
-  const crystalCage = new THREE.Mesh(new THREE.OctahedronGeometry(1.22, 0), wireMaterial);
-  const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), cobaltMaterial);
-  const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.018, 16, 120), amberMaterial);
-  orbitRing.rotation.x = Math.PI * 0.38;
-  exhibit0.add(outerCrystal, crystalCage, innerCore, orbitRing);
-
-  // Exhibit 1: Kinetic Torus Knot
-  const exhibit1 = new THREE.Group();
-  const knotMesh = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(0.84, 0.25, 160, 28, 2, 3),
-    travertineMaterial
-  );
-  const knotHalo = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.014, 12, 96), cobaltMaterial);
-  knotHalo.rotation.y = Math.PI * 0.25;
-  exhibit1.add(knotMesh, knotHalo);
-
-  // Exhibit 2: Faceted Monolith Cluster
-  const exhibit2 = new THREE.Group();
-  const pillarA = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.35, 0.68), travertineMaterial);
-  const pillarB = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.75, 0.48), obsidianMaterial);
-  pillarB.position.set(0.66, -0.18, 0.24);
-  pillarB.rotation.z = -0.18;
-  const pillarC = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.25, 0.36), cobaltMaterial);
-  pillarC.position.set(-0.64, 0.26, -0.22);
-  pillarC.rotation.z = 0.22;
-  exhibit2.add(pillarA, pillarB, pillarC);
-
-  // Exhibit 3: Solar Alignment Plates
-  const exhibit3 = new THREE.Group();
-  const plates = [];
-  const plateMaterials = [travertineMaterial, amberMaterial, cobaltMaterial, travertineMaterial];
-  for (let i = 0; i < 4; i++) {
-    const plate = new THREE.Mesh(
-      new THREE.BoxGeometry(1.85, 0.09, 1.18),
-      plateMaterials[i]
-    );
-    plate.position.y = (i - 1.5) * 0.42;
-    plate.rotation.y = (i - 1.5) * 0.24;
-    plates.push(plate);
-    exhibit3.add(plate);
-  }
-
-  const exhibits = [exhibit0, exhibit1, exhibit2, exhibit3];
-  exhibits.forEach((group, index) => {
-    group.visible = index === 0;
-    group.scale.setScalar(index === 0 ? 1 : 0.001);
-    sculpturePivot.add(group);
-  });
-
-  // Interaction & animation state
-  let activeExhibit = 0;
-  let targetAccent = new THREE.Color(EXHIBIT_META[0].accentColor);
-  const amberFinaleColor = new THREE.Color(0xf29f05);
-
-  let isDragging = false;
-  let lastPointerX = 0;
-  let lastPointerY = 0;
-  let rotVelX = 0;
-  let rotVelY = 0.0032;
-  let hoverX = 0;
-  let hoverY = 0;
-  let scrollProgress = 0;
-
-  let isRunning = false;
-  let isStageVisible = true;
-  let rafId = null;
-
-  function resize() {
-    if (!viewport) return;
-    const width = viewport.clientWidth || 400;
-    const height = viewport.clientHeight || 400;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-    renderFrame(performance.now() * 0.001, true);
-  }
-
-  const resizeObserver = new ResizeObserver(resize);
-  if (viewport) resizeObserver.observe(viewport);
-
-  // Pointer drag & studio light tracking
-  canvas.addEventListener('pointerdown', (e) => {
-    isDragging = true;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      hoverX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      hoverY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-    }
-
-    if (!isDragging) return;
-    const dx = e.clientX - lastPointerX;
-    const dy = e.clientY - lastPointerY;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-
-    rotVelY = dx * 0.009;
-    rotVelX = dy * 0.009;
-    sculpturePivot.rotation.y += rotVelY;
-    sculpturePivot.rotation.x += rotVelX;
-
-    if (reducedMotion) {
-      renderFrame(performance.now() * 0.001, true);
-    }
-  });
-
-  const endDrag = (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch (_) {
-      // Ignore if pointer already released
-    }
+  const uniforms = {
+    uTime: { value: 0 },
+    uWarp: { value: 1.0 },
+    uShockwave: { value: 0.0 },
+    uSpectrum: { value: 0.18 },
+    uColorA: { value: new THREE.Color(PALETTE_STOPS[0].a) },
+    uColorB: { value: new THREE.Color(PALETTE_STOPS[0].b) },
+    uColorC: { value: new THREE.Color(PALETTE_STOPS[0].c) }
   };
 
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
+  const crystalGeo = new THREE.IcosahedronGeometry(1.52, 48);
+  const crystalMat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: VERTEX_SHADER,
+    fragmentShader: FRAGMENT_SHADER,
+    transparent: true
+  });
+  const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
+  crystalGroup.add(crystalMesh);
 
-  function setExhibit(index) {
-    const clamped = Math.max(0, Math.min(exhibits.length - 1, index));
-    activeExhibit = clamped;
-    const meta = EXHIBIT_META[clamped];
-    targetAccent.setHex(meta.accentColor);
+  // Subtle geometric wireframe halo for architectural contrast
+  const haloGeo = new THREE.IcosahedronGeometry(2.05, 1);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.075
+  });
+  const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+  crystalGroup.add(haloMesh);
 
-    exhibits.forEach((group, idx) => {
-      if (idx === clamped) group.visible = true;
-    });
-
-    if (onExhibitChange) {
-      onExhibitChange(clamped, meta.readout);
-    }
-
-    if (reducedMotion) {
-      exhibits.forEach((group, idx) => {
-        group.visible = idx === clamped;
-        group.scale.setScalar(idx === clamped ? 1 : 0.001);
-      });
-      renderFrame(performance.now() * 0.001, true);
-    }
+  // Orbiting photon constellation
+  const count = 360;
+  const positions = new Float32Array(count * 3);
+  const scales = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const r = 2.4 + Math.random() * 4.5;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    positions[i * 3 + 2] = r * Math.cos(phi);
+    scales[i] = 0.5 + Math.random() * 1.4;
   }
 
-  function setScrollProgress(progress) {
-    scrollProgress = Math.max(0, Math.min(1, progress));
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+
+  const particleUniforms = {
+    uTime: uniforms.uTime,
+    uParticleColor: { value: new THREE.Color(0x88f7ff) }
+  };
+
+  const particleMat = new THREE.ShaderMaterial({
+    uniforms: particleUniforms,
+    vertexShader: PARTICLE_VERT,
+    fragmentShader: PARTICLE_FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  // State
+  let spectrumT = 0.18;
+  let scrollProgress = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let isDragging = false;
+  let prevX = 0;
+  let prevY = 0;
+  let velX = 0;
+  let velY = 0.0025;
+
+  const targetColorA = new THREE.Color(PALETTE_STOPS[0].a);
+  const targetColorB = new THREE.Color(PALETTE_STOPS[0].b);
+  const targetColorC = new THREE.Color(PALETTE_STOPS[0].c);
+
+  let rafId = null;
+  let running = false;
+
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (reducedMotion) renderOnce(0);
   }
 
-  function renderFrame(timeSec, forceStatic = false) {
-    // Smooth scale transition between exhibits
-    exhibits.forEach((group, idx) => {
-      const targetScale = idx === activeExhibit ? 1 : 0.001;
-      const nextScale = THREE.MathUtils.lerp(group.scale.x, targetScale, forceStatic ? 1 : 0.11);
-      group.scale.setScalar(nextScale);
-      if (idx !== activeExhibit && nextScale < 0.02) {
-        group.visible = false;
-      }
-    });
+  window.addEventListener('resize', resize);
 
-    // Living internal micro-choreography
-    if (!forceStatic) {
-      if (!isDragging) {
-        sculpturePivot.rotation.y += rotVelY;
-        sculpturePivot.rotation.x += rotVelX;
-        rotVelY = THREE.MathUtils.lerp(rotVelY, 0.0036, 0.04);
-        rotVelX = THREE.MathUtils.lerp(rotVelX, 0, 0.06);
-      }
+  window.addEventListener('pointermove', (e) => {
+    pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerY = -((e.clientY / window.innerHeight) * 2 - 1);
 
-      // Gentle breathing bob
-      sculpturePivot.position.y = Math.sin(timeSec * 1.25) * 0.08;
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    prevX = e.clientX;
+    prevY = e.clientY;
+    velY = dx * 0.0065;
+    velX = dy * 0.0065;
+    crystalGroup.rotation.y += velY;
+    crystalGroup.rotation.x += velX;
+    if (reducedMotion) renderOnce(performance.now() * 0.001);
+  });
 
-      // Exhibit-specific kinetic details
-      orbitRing.rotation.z = timeSec * 0.45;
-      innerCore.rotation.y = -timeSec * 0.8;
-      knotHalo.rotation.z = -timeSec * 0.35;
-      plates.forEach((plate, i) => {
-        const wave = Math.sin(timeSec * 1.4 + i * 0.7) * 0.12;
-        plate.rotation.y = (i - 1.5) * (0.24 - scrollProgress * 0.18) + wave;
-      });
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+  });
+
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+  });
+
+  function updatePaletteFromSpectrum(t) {
+    const scaled = Math.max(0, Math.min(1, t)) * (PALETTE_STOPS.length - 1);
+    const idx = Math.floor(scaled);
+    const nextIdx = Math.min(PALETTE_STOPS.length - 1, idx + 1);
+    const frac = scaled - idx;
+
+    const s0 = PALETTE_STOPS[idx];
+    const s1 = PALETTE_STOPS[nextIdx];
+
+    targetColorA.setHex(s0.a).lerp(new THREE.Color(s1.a), frac);
+    targetColorB.setHex(s0.b).lerp(new THREE.Color(s1.b), frac);
+    targetColorC.setHex(s0.c).lerp(new THREE.Color(s1.c), frac);
+  }
+
+  function setSpectrum(t) {
+    spectrumT = Math.max(0, Math.min(1, t));
+    uniforms.uSpectrum.value = spectrumT;
+    updatePaletteFromSpectrum(spectrumT);
+    if (reducedMotion) renderOnce(performance.now() * 0.001);
+  }
+
+  function setWarp(w) {
+    uniforms.uWarp.value = w;
+    if (reducedMotion) renderOnce(performance.now() * 0.001);
+  }
+
+  function setScrollProgress(p) {
+    scrollProgress = Math.max(0, Math.min(1, p));
+  }
+
+  function triggerShockwave(strength = 1.0) {
+    uniforms.uShockwave.value = Math.min(1.6, strength);
+  }
+
+  function renderOnce(timeSec) {
+    uniforms.uTime.value = timeSec;
+    uniforms.uShockwave.value *= 0.93;
+
+    uniforms.uColorA.value.lerp(targetColorA, 0.08);
+    uniforms.uColorB.value.lerp(targetColorB, 0.08);
+    uniforms.uColorC.value.lerp(targetColorC, 0.08);
+    particleUniforms.uParticleColor.value.copy(uniforms.uColorB.value);
+
+    if (!isDragging && !reducedMotion) {
+      crystalGroup.rotation.y += velY;
+      crystalGroup.rotation.x += velX;
+      velY = THREE.MathUtils.lerp(velY, 0.0022, 0.03);
+      velX = THREE.MathUtils.lerp(velX, 0, 0.05);
     }
 
-    // Track pointer with studio accent light + blend into warm molten amber at finale
-    const lightGoalX = THREE.MathUtils.lerp(-2.6, hoverX * 2.8, 0.45);
-    const lightGoalY = THREE.MathUtils.lerp(-1.0, hoverY * 2.4, 0.45);
-    accentLight.position.x = THREE.MathUtils.lerp(accentLight.position.x, lightGoalX, 0.07);
-    accentLight.position.y = THREE.MathUtils.lerp(accentLight.position.y, lightGoalY, 0.07);
+    // Subtle spatial camera dolly tied to scroll + pointer parallax
+    const camZ = THREE.MathUtils.lerp(5.2, 2.55, Math.sin(scrollProgress * Math.PI * 0.82));
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, 0.07);
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX * 0.38, 0.05);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, pointerY * 0.28, 0.05);
+    camera.lookAt(0, 0, 0);
 
-    const finaleBlend = THREE.MathUtils.smoothstep(scrollProgress, 0.68, 0.96);
-    accentLight.color.copy(targetAccent).lerp(amberFinaleColor, finaleBlend);
+    haloMesh.rotation.y = -timeSec * 0.12;
+    haloMesh.rotation.x = timeSec * 0.08;
 
     renderer.render(scene, camera);
   }
 
   function loop(now) {
-    if (!isRunning) return;
-    renderFrame(now * 0.001, false);
+    if (!running) return;
+    renderOnce(now * 0.001);
     rafId = requestAnimationFrame(loop);
   }
 
-  function updateRunState() {
-    const shouldRun = !reducedMotion && isStageVisible && !document.hidden;
-    if (shouldRun && !isRunning) {
-      isRunning = true;
+  function syncRunState() {
+    const shouldRun = !reducedMotion && !document.hidden;
+    if (shouldRun && !running) {
+      running = true;
       rafId = requestAnimationFrame(loop);
-    } else if (!shouldRun && isRunning) {
-      isRunning = false;
+    } else if (!shouldRun && running) {
+      running = false;
       if (rafId !== null) cancelAnimationFrame(rafId);
       rafId = null;
     }
   }
 
-  // Pause GPU loop automatically when stage scrolls out of view or tab is hidden
-  const visibilityObserver = new IntersectionObserver(
-    (entries) => {
-      isStageVisible = entries[0]?.isIntersecting ?? true;
-      updateRunState();
-    },
-    { threshold: 0.05 }
-  );
-  visibilityObserver.observe(viewport || canvas);
+  document.addEventListener('visibilitychange', syncRunState);
 
-  document.addEventListener('visibilitychange', updateRunState);
-
+  updatePaletteFromSpectrum(spectrumT);
   resize();
-  updateRunState();
-  if (reducedMotion) {
-    renderFrame(0, true);
-  }
+  syncRunState();
+  if (reducedMotion) renderOnce(0);
 
   return {
-    setExhibit,
-    setScrollProgress
+    setSpectrum,
+    setWarp,
+    setScrollProgress,
+    triggerShockwave
   };
 }
