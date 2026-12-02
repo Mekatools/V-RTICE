@@ -50,20 +50,21 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 V = normalize(vViewPos);
 
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndotv, 2.35);
+    float fresnel = pow(1.0 - ndotv, 2.25);
 
-    // Chromatic thin-film interference shift
+    // Chromatic thin-film interference shift across user palette
     float film = fract(ndotv * 1.15 + vDisplacement * 2.8 + uSpectrum + uTime * 0.04);
     vec3 spectral = mix(uColorA, uColorB, smoothstep(0.0, 0.55, film));
     spectral = mix(spectral, uColorC, smoothstep(0.5, 1.0, film));
 
-    // Specular rim & deep obsidian glass core
-    vec3 core = mix(vec3(0.03, 0.04, 0.10), uColorA * 0.38, ndotv);
+    // Deep sapphire #102E4A core blending into luminous rim
+    vec3 abyssBase = vec3(0.063, 0.180, 0.290);
+    vec3 core = mix(abyssBase, uColorA * 0.58, ndotv);
     vec3 lightDir = normalize(vec3(0.6, 0.8, 0.7));
-    float spec = pow(max(dot(reflect(-lightDir, N), V), 0.0), 28.0);
+    float spec = pow(max(dot(reflect(-lightDir, N), V), 0.0), 26.0);
 
-    vec3 finalColor = core + spectral * (fresnel * 1.45 + 0.18) + vec3(1.0) * spec * 0.75;
-    finalColor += uColorB * uShockwave * 0.45;
+    vec3 finalColor = core + spectral * (fresnel * 1.45 + 0.22) + vec3(0.95, 0.98, 1.0) * spec * 0.75;
+    finalColor += uColorC * uShockwave * 0.45;
 
     gl_FragColor = vec4(finalColor, 0.94);
   }
@@ -84,7 +85,7 @@ const PARTICLE_VERT = /* glsl */ `
 
     vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
     gl_PointSize = (22.0 * aScale) / max(1.0, -mvPos.z);
-    vAlpha = 0.25 + 0.55 * abs(sin(uTime * 0.8 + aScale * 6.0));
+    vAlpha = 0.28 + 0.55 * abs(sin(uTime * 0.8 + aScale * 6.0));
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -101,11 +102,12 @@ const PARTICLE_FRAG = /* glsl */ `
   }
 `;
 
+// Exact user palette: #A682FF, #715AFF, #5887FF, #55C1FF, #102E4A
 const PALETTE_STOPS = [
-  { a: 0x5468ff, b: 0x2ee6d6, c: 0xb983ff }, // Dichroic Indigo
-  { a: 0x2ee6d6, b: 0x70ffba, c: 0x5468ff }, // Aurora Cyan
-  { a: 0xff9f43, b: 0xff4d8d, c: 0xffe066 }, // Solar Plasma
-  { a: 0xff4d8d, b: 0x845ef7, c: 0x2ee6d6 }  // Rose Ultraviolet
+  { a: 0xa682ff, b: 0x715aff, c: 0x55c1ff },
+  { a: 0x715aff, b: 0x5887ff, c: 0xa682ff },
+  { a: 0x5887ff, b: 0x55c1ff, c: 0x715aff },
+  { a: 0x55c1ff, b: 0xa682ff, c: 0x5887ff }
 ];
 
 export function createPrismStage({ canvas }) {
@@ -150,13 +152,13 @@ export function createPrismStage({ canvas }) {
   const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
   crystalGroup.add(crystalMesh);
 
-  // Subtle geometric wireframe halo for architectural contrast
+  // Subtle geometric wireframe halo in luminous lavender
   const haloGeo = new THREE.IcosahedronGeometry(2.05, 1);
   const haloMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+    color: 0xa682ff,
     wireframe: true,
     transparent: true,
-    opacity: 0.075
+    opacity: 0.12
   });
   const haloMesh = new THREE.Mesh(haloGeo, haloMat);
   crystalGroup.add(haloMesh);
@@ -181,7 +183,7 @@ export function createPrismStage({ canvas }) {
 
   const particleUniforms = {
     uTime: uniforms.uTime,
-    uParticleColor: { value: new THREE.Color(0x88f7ff) }
+    uParticleColor: { value: new THREE.Color(0x55c1ff) }
   };
 
   const particleMat = new THREE.ShaderMaterial({
@@ -195,7 +197,6 @@ export function createPrismStage({ canvas }) {
   const particles = new THREE.Points(particleGeo, particleMat);
   scene.add(particles);
 
-  // State
   let spectrumT = 0.18;
   let scrollProgress = 0;
   let pointerX = 0;
@@ -291,7 +292,7 @@ export function createPrismStage({ canvas }) {
     uniforms.uColorA.value.lerp(targetColorA, 0.08);
     uniforms.uColorB.value.lerp(targetColorB, 0.08);
     uniforms.uColorC.value.lerp(targetColorC, 0.08);
-    particleUniforms.uParticleColor.value.copy(uniforms.uColorB.value);
+    particleUniforms.uParticleColor.value.copy(uniforms.uColorC.value);
 
     if (!isDragging && !reducedMotion) {
       crystalGroup.rotation.y += velY;
@@ -300,7 +301,6 @@ export function createPrismStage({ canvas }) {
       velX = THREE.MathUtils.lerp(velX, 0, 0.05);
     }
 
-    // Subtle spatial camera dolly tied to scroll + pointer parallax
     const camZ = THREE.MathUtils.lerp(5.2, 2.55, Math.sin(scrollProgress * Math.PI * 0.82));
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, 0.07);
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX * 0.38, 0.05);
