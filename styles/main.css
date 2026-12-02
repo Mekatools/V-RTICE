@@ -1,0 +1,578 @@
+:root {
+  --stone: #ECE8E1;
+  --stone-deep: #DFD9CE;
+  --stone-card: #F6F3EE;
+  --ink: #141413;
+  --ink-soft: #5C574F;
+  --cobalt: #1B3BF5;
+  --amber: #F29F05;
+  --hairline: rgba(20, 20, 19, 0.12);
+
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--stone);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 75% 18%, rgba(242, 159, 5, 0.08), transparent 45%),
+              radial-gradient(circle at 20% 60%, rgba(27, 59, 245, 0.05), transparent 50%),
+              var(--stone);
+  transition: background-color 0.9s var(--ease-architectural);
+}
+
+body.is-amber-finale {
+  background-color: #EAE1D3;
+}
+
+/* =========================================
+   MINIMAL ARCHITECTURAL NAVIGATION
+   ========================================= */
+.gallery-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: rgba(236, 232, 225, 0.72);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand-mark {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.room-links {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.room-links a {
+  position: relative;
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 0.3s ease;
+}
+
+.room-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background: var(--cobalt);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-architectural);
+}
+
+.room-links a:hover,
+.room-links a:focus-visible {
+  color: var(--ink);
+}
+
+.room-links a:hover::after,
+.room-links a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* =========================================
+   SHARED MUSEUM TYPOGRAPHY
+   ========================================= */
+.room {
+  position: relative;
+  padding: clamp(5.5rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.museum-plaque {
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.monumental-title {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3.3rem, 7.2vw, 6.8rem);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+
+.monumental-title em {
+  font-style: italic;
+  color: var(--cobalt);
+}
+
+.monumental-title .word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.monumental-title .word-inner {
+  display: inline-block;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.8vw, 4.3rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.editorial-lead,
+.editorial-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+/* =========================================
+   ROOM I: PINNED 3D PRISM STAGE
+   ========================================= */
+.room-prism {
+  min-height: 100svh;
+  padding-top: clamp(6.5rem, 11vw, 9rem);
+  display: flex;
+  align-items: center;
+}
+
+.prism-stage-grid {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.exhibit-switcher {
+  margin-top: 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.exhibit-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgba(246, 243, 238, 0.75);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-architectural),
+              border-color 0.3s ease,
+              background-color 0.3s ease,
+              color 0.3s ease;
+}
+
+.exhibit-btn .roman {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  min-width: 1.4rem;
+}
+
+.exhibit-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(20, 20, 19, 0.35);
+}
+
+.exhibit-btn.is-active {
+  background: var(--ink);
+  color: var(--stone);
+  border-color: var(--ink);
+}
+
+.exhibit-btn.is-active .roman {
+  color: var(--amber);
+}
+
+.prism-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
+  max-height: 76svh;
+  border-radius: 24px;
+  border: 1px solid var(--hairline);
+  background: radial-gradient(circle at 50% 42%, #FAF8F4 0%, var(--stone-deep) 100%);
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(20, 20, 19, 0.08);
+}
+
+#prism-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#prism-canvas:active {
+  cursor: grabbing;
+}
+
+.stage-hint {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.hint-pill,
+.hint-state {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(236, 232, 225, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--hairline);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hint-state {
+  color: var(--cobalt);
+}
+
+/* =========================================
+   ROOM II: OPPOSING VELOCITY MARQUEE GALLERY
+   ========================================= */
+.room-velocity {
+  padding-left: 0;
+  padding-right: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.velocity-intro {
+  max-width: 1380px;
+  margin: 0 auto 3.5rem;
+  padding: 0 clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.marquee-ribbon {
+  display: flex;
+  overflow: hidden;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--hairline);
+  user-select: none;
+}
+
+.marquee-ribbon--accent {
+  border-bottom: 1px solid var(--hairline);
+  background: var(--ink);
+  color: var(--stone);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1.8rem, 4vw, 3.5rem);
+  white-space: nowrap;
+  will-change: transform;
+  font-size: clamp(2.1rem, 5vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.marquee-track .serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cobalt);
+}
+
+.marquee-ribbon--accent .serif-italic {
+  color: var(--amber);
+}
+
+/* =========================================
+   ROOM III: THE GRAVITY & 3D TILT WORKBENCH
+   ========================================= */
+.room-gravity {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.gravity-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.gravity-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.control-btn {
+  padding: 0.78rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-architectural);
+}
+
+.control-btn:hover {
+  transform: translateY(-2px);
+}
+
+.control-btn.is-selected {
+  background: var(--ink);
+  color: var(--stone);
+}
+
+.control-btn--ghost {
+  border-color: var(--hairline);
+  color: var(--ink-soft);
+}
+
+.gravity-tray {
+  position: relative;
+  min-height: 520px;
+  padding: 2rem;
+  border-radius: 26px;
+  border: 1px solid var(--hairline);
+  background:
+    linear-gradient(to right, rgba(20, 20, 19, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.04) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--stone-deep);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.5rem;
+  align-content: start;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+.specimen-slab {
+  position: relative;
+  z-index: 2;
+  padding: 1.6rem;
+  border-radius: 18px;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  background: var(--stone-card);
+  color: var(--ink);
+  box-shadow: 0 18px 38px rgba(20, 20, 19, 0.08);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: box-shadow 0.3s ease;
+}
+
+.specimen-slab:active {
+  cursor: grabbing;
+  z-index: 10;
+  box-shadow: 0 28px 55px rgba(20, 20, 19, 0.16);
+}
+
+.slab--cobalt {
+  background: var(--cobalt);
+  color: #F8F7F4;
+  border-color: transparent;
+}
+
+.slab--amber {
+  background: var(--amber);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.slab-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.slab-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+}
+
+.slab-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.08;
+}
+
+.slab-copy {
+  margin: 0 0 1.6rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  opacity: 0.86;
+}
+
+.slab-action {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding-top: 0.75rem;
+  border-top: 1px solid currentColor;
+  opacity: 0.72;
+}
+
+/* =========================================
+   ROOM IV: MOLTEN AMBER FINALE
+   ========================================= */
+.room-finale {
+  min-height: 75svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-top: 1px solid var(--hairline);
+  background: radial-gradient(circle at 50% 55%, rgba(242, 159, 5, 0.22), transparent 62%);
+}
+
+.finale-inner {
+  max-width: 56rem;
+}
+
+.finale-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.finale-title em {
+  font-style: italic;
+  color: var(--cobalt);
+}
+
+.finale-copy {
+  margin: 0 auto 2.5rem;
+  max-width: 50ch;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.return-trigger {
+  display: inline-block;
+  padding: 0.95rem 1.8rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--stone);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: transform 0.35s var(--ease-architectural), background-color 0.3s ease;
+}
+
+.return-trigger:hover {
+  transform: translateY(-3px);
+  background: var(--cobalt);
+}
+
+/* =========================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================= */
+@media (max-width: 920px) {
+  .prism-stage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prism-viewport {
+    aspect-ratio: 1 / 1;
+    max-height: 55svh;
+  }
+
+  .exhibit-switcher {
+    grid-template-columns: 1fr;
+  }
+
+  .gravity-tray {
+    min-height: 680px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
